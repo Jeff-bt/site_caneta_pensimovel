@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SÍMÓVEL — Design System</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Space+Grotesk:wght@300..700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          void: '#0A0A0A',
+          obsidian: '#111113',
+          charcoal: '#18181B',
+          panel: '#141416',
+          border: '#26262A',
+          paper: '#FAFAF8',
+          ink: '#0A0A0A',
+          redmetal: {
+            900: '#3D060B',
+            700: '#8A1015',
+            500: '#C41E2B',
+            400: '#E8394A',
+            300: '#FF6B7A',
+          },
+          chrome: {
+            100: '#F4F4F5',
+            300: '#D4D4D8',
+            500: '#9A9AA0',
+            700: '#5B5B60',
+            900: '#232326',
+          },
+        },
+        fontFamily: {
+          sans: ['Inter', 'sans-serif'],
+          display: ['Space Grotesk', 'Inter', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace'],
+        },
+        animation: {
+          float: 'float 7s ease-in-out infinite',
+          'spin-slow': 'spin 6s linear infinite',
+          marquee: 'marquee 30s linear infinite',
+          shimmer: 'shimmer 2.6s infinite',
+          'pulse-soft': 'pulseSoft 2.4s ease-in-out infinite',
+        },
+        keyframes: {
+          float: {
+            '0%,100%': { transform: 'translateY(0) rotate(-14deg)' },
+            '50%': { transform: 'translateY(-22px) rotate(-11deg)' },
+          },
+          marquee: {
+            '0%': { transform: 'translateX(0)' },
+            '100%': { transform: 'translateX(-50%)' },
+          },
+          shimmer: {
+            from: { transform: 'translateX(-150%) skewX(-15deg)' },
+            to: { transform: 'translateX(250%) skewX(-15deg)' },
+          },
+          pulseSoft: {
+            '0%,100%': { opacity: 1, transform: 'scale(1)' },
+            '50%': { opacity: .6, transform: 'scale(1.15)' },
+          },
+        },
+      },
+    },
+  };
+</script>
+
+<style>
+  :root{
+    --ease-out: cubic-bezier(0.16,1,0.3,1);
+    --red-500:#C41E2B; --red-400:#E8394A; --red-300:#FF6B7A; --red-700:#8A1015; --red-900:#3D060B;
+    --chrome-100:#F4F4F5; --chrome-300:#D4D4D8; --chrome-500:#9A9AA0; --chrome-700:#5B5B60; --chrome-900:#232326;
+  }
+  html{scroll-behavior:smooth;}
+  body{background:#0A0A0A;color:#F4F4F5;overflow-x:hidden;font-family:'Inter',sans-serif;}
+  ::-webkit-scrollbar{width:10px;}
+  ::-webkit-scrollbar-track{background:#0A0A0A;}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(#8A1015,#C41E2B);border-radius:10px;}
+
+  /* ---------- reveal system (ported from digital-architect.aura.build/design-system.html) ---------- */
+  .reveal{opacity:0;transform:translateY(2rem);transition:all 1s var(--ease-out);}
+  .reveal.active{opacity:1;transform:translateY(0);}
+  .text-reveal-wrapper{overflow:hidden;display:inline-block;vertical-align:bottom;}
+  .text-reveal-content{transform:translateY(110%);opacity:0;display:block;transition:transform 1.2s var(--ease-out), opacity 1.2s ease;}
+  .reveal-active .text-reveal-content{transform:translateY(0);opacity:1;}
+  .delay-100{transition-delay:.1s;} .delay-200{transition-delay:.2s;} .delay-300{transition-delay:.3s;}
+  .delay-500{transition-delay:.5s;} .delay-700{transition-delay:.7s;}
+  .nav-load{opacity:0;transform:translateY(-10px);transition:all .8s ease-out;}
+  .nav-load.loaded{opacity:1;transform:translateY(0);}
+
+  /* ---------- marquee (identical keyframe shape used in digital-architect + animations-gemini) ---------- */
+  @keyframes scroll{from{transform:translateX(0);}to{transform:translateX(-100%);}}
+  .marquee-container{display:flex;overflow:hidden;user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);}
+  .marquee-content{flex-shrink:0;display:flex;gap:2.5rem;min-width:100%;animation:scroll 26s linear infinite;align-items:center;}
+
+  /* ---------- flashlight / spotlight card (animations-gemini) ---------- */
+  .flashlight-card{position:relative;overflow:hidden;}
+  .flashlight-card::before{
+    content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s ease;
+    background:radial-gradient(500px circle at var(--mouse-x,50%) var(--mouse-y,50%), rgba(196,30,43,.25), transparent 60%);
+  }
+  .flashlight-card:hover::before{opacity:1;}
+
+  /* ---------- glass panel (animations-gemini) ---------- */
+  .glass-panel{background:rgba(20,20,22,.55);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08);}
+  .glass-badge{border:1px solid rgba(255,255,255,.35);border-radius:999px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+
+  /* ---------- noise overlay (animations-gemini2) ---------- */
+  .noise{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.035;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  /* ---------- beam / shimmer button (animations-gemini + design_system4) ---------- */
+  @keyframes shimmer{from{transform:translateX(-150%) skewX(-15deg);}to{transform:translateX(250%) skewX(-15deg);}}
+  .beam-button{position:relative;overflow:hidden;isolation:isolate;}
+  .beam-button::after{
+    content:'';position:absolute;top:0;left:0;width:40%;height:100%;
+    background:linear-gradient(115deg,transparent,rgba(255,255,255,.55),transparent);
+    animation:shimmer 2.6s infinite; z-index:1;
+  }
+  .beam-ring{background:conic-gradient(from 0deg, transparent 0 320deg, #FF6B7A 360deg);animation:spin 2.2s linear infinite;}
+
+  /* ---------- product hero: hexagonal caneta rendered in pure CSS ---------- */
+  .pen-wrap{animation:float 7s ease-in-out infinite;transform-origin:center;}
+  .pen-body{
+    width:96px;height:460px;border-radius:6px;position:relative;
+    background:repeating-linear-gradient(90deg,
+      #7A0D12 0%, #C41E2B 14%, #E8394A 24%, #FF8792 32%, #E8394A 40%,
+      #C41E2B 52%, #8A1015 64%, #C41E2B 76%, #E8394A 86%, #7A0D12 100%);
+    box-shadow: inset 0 0 40px rgba(0,0,0,.45), 0 40px 60px -20px rgba(196,30,43,.55);
+  }
+  .pen-body::after{
+    content:'';position:absolute;inset:0;border-radius:6px;
+    background:linear-gradient(180deg, rgba(255,255,255,.18), transparent 30%, transparent 70%, rgba(0,0,0,.35));
+  }
+  .pen-grip{
+    position:absolute;left:0;right:0;height:120px;border-radius:4px;
+    background:repeating-linear-gradient(45deg,#DADCE0 0 2px,#8C8F94 2px 4px),
+               repeating-linear-gradient(-45deg,#F4F4F5 0 2px,#8C8F94 2px 4px);
+    background-blend-mode:multiply;
+    box-shadow: inset 0 0 18px rgba(0,0,0,.5), 0 0 20px rgba(212,212,216,.35);
+  }
+  .pen-tip{
+    position:absolute;left:50%;transform:translateX(-50%);width:0;height:0;
+    border-left:30px solid transparent;border-right:30px solid transparent;
+    border-top:64px solid #D4D4D8;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));
+  }
+  .pen-tip::after{content:'';position:absolute;top:-64px;left:-14px;width:0;height:0;
+    border-left:14px solid transparent;border-right:14px solid transparent;border-top:64px solid #F4F4F5;opacity:.7;}
+  .pen-click{
+    width:34px;height:22px;border-radius:8px 8px 3px 3px;
+    background:linear-gradient(180deg,#F4F4F5,#9A9AA0 55%,#5B5B60);
+    box-shadow:0 0 14px rgba(244,244,245,.5), inset 0 -2px 4px rgba(0,0,0,.4);
+  }
+  .pen-clip{
+    position:absolute;top:8px;width:8px;height:150px;border-radius:3px;
+    background:linear-gradient(90deg,#5B5B60,#F4F4F5 45%,#9A9AA0);
+    box-shadow:0 0 8px rgba(212,212,216,.4);
+  }
+  .pen-ruler{position:absolute;top:190px;left:14px;display:flex;flex-direction:column;gap:6px;}
+  .pen-ruler span{display:block;width:26px;height:1px;background:rgba(255,255,255,.85);}
+  .pen-ruler span:nth-child(4n+1){width:38px;}
+  .pen-shadow{width:220px;height:26px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);filter:blur(2px);}
+
+  /* ---------- background grid + aurora ---------- */
+  .bg-grid{background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px;}
+  .aurora{position:absolute;border-radius:9999px;filter:blur(120px);opacity:.35;pointer-events:none;}
+
+  /* ---------- components ---------- */
+  .btn-primary{
+    background:linear-gradient(135deg,#E8394A,#C41E2B);color:#fff;
+    box-shadow:0 8px 24px -8px rgba(196,30,43,.65);
+    transition:transform .35s var(--ease-out), box-shadow .35s var(--ease-out);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 34px -10px rgba(196,30,43,.85);}
+  .btn-primary:active{transform:translateY(0) scale(.98);}
+
+  .btn-chrome{
+    background:linear-gradient(180deg,#F4F4F5,#9A9AA0 55%,#5B5B60);color:#0A0A0A;
+    transition:filter .3s ease, transform .3s var(--ease-out);
+  }
+  .btn-chrome:hover{filter:brightness(1.1);transform:translateY(-2px);}
+
+  .btn-outline{border:1px solid rgba(255,255,255,.25);color:#F4F4F5;transition:all .3s var(--ease-out);}
+  .btn-outline:hover{border-color:#E8394A;background:rgba(196,30,43,.12);}
+
+  .btn-primary:disabled,.btn-disabled{opacity:.35;filter:grayscale(.6);cursor:not-allowed;box-shadow:none;transform:none;}
+
+  .card-hex{
+    background:#141416;border:1px solid #26262A;transition:border-color .4s ease, transform .4s var(--ease-out), box-shadow .4s ease;
+  }
+  .card-hex:hover{border-color:#8A1015;transform:translateY(-6px);box-shadow:0 20px 40px -20px rgba(196,30,43,.5);}
+
+  .input-field{
+    background:#111113;border:1px solid #26262A;color:#F4F4F5;transition:border-color .3s ease, box-shadow .3s ease;
+  }
+  .input-field:focus{outline:none;border-color:#E8394A;box-shadow:0 0 0 4px rgba(196,30,43,.18);}
+  .input-field::placeholder{color:#5B5B60;}
+
+  .badge-chip{border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);transition:all .3s ease;}
+  .badge-chip:hover{border-color:#E8394A;color:#FF6B7A;}
+
+  .tooltip-el{
+    position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%) translateY(4px);
+    background:#F4F4F5;color:#0A0A0A;font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.05em;
+    padding:.4rem .65rem;border-radius:.4rem;white-space:nowrap;opacity:0;pointer-events:none;
+    transition:opacity .25s ease, transform .25s var(--ease-out);
+  }
+  .tooltip-host:hover .tooltip-el{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .modal-backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s ease;}
+  .modal-backdrop.open{opacity:1;pointer-events:auto;}
+  .modal-panel{transform:translateY(24px) scale(.97);opacity:0;transition:all .4s var(--ease-out);}
+  .modal-backdrop.open .modal-panel{transform:translateY(0) scale(1);opacity:1;}
+
+  .swatch{transition:transform .3s var(--ease-out);}
+  .swatch:hover{transform:scale(1.04) translateY(-3px);}
+
+  .icon-tile{transition:all .35s var(--ease-out);}
+  .icon-tile:hover{background:rgba(196,30,43,.12);border-color:#8A1015;transform:translateY(-4px);}
+  .icon-tile:hover iconify-icon{color:#FF6B7A;transform:scale(1.1);}
+  .icon-tile iconify-icon{transition:transform .35s var(--ease-out), color .35s ease;}
+
+  .parallax-el{will-change:transform;}
+</style>
+</head>
+
+<body class="bg-void text-chrome-100 antialiased selection:bg-redmetal-500 selection:text-white">
+
+<div class="noise"></div>
+
+<!-- ================= NAV ================= -->
+<header class="fixed top-0 inset-x-0 z-50">
+  <nav class="nav-load glass-panel mx-auto mt-4 max-w-6xl rounded-full px-6 py-3 flex items-center justify-between">
+    <a href="#hero" class="flex items-center gap-2 font-display font-semibold tracking-tight">
+      <span class="relative w-6 h-6 flex items-center justify-center">
+        <svg viewBox="0 0 24 24" class="w-6 h-6"><polygon points="12,1 22,7 22,17 12,23 2,17 2,7" fill="none" stroke="url(#gradlogo)" stroke-width="2"/>
+          <defs><linearGradient id="gradlogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E8394A"/><stop offset="100%" stop-color="#8A1015"/></linearGradient></defs>
+        </svg>
+      </span>
+      SÍMÓVEL <span class="text-chrome-500 font-normal">/system</span>
+    </a>
+    <div class="hidden md:flex items-center gap-6 font-mono text-xs uppercase tracking-widest text-chrome-500">
+      <a href="#typography" class="hover:text-white transition-colors">Type</a>
+      <a href="#colors" class="hover:text-white transition-colors">Color</a>
+      <a href="#components" class="hover:text-white transition-colors">Components</a>
+      <a href="#icons" class="hover:text-white transition-colors">Icons</a>
+      <a href="#motion" class="hover:text-white transition-colors">Motion</a>
+    </div>
+    <a href="#components" class="beam-button btn-primary rounded-full px-4 py-2 text-xs font-mono uppercase tracking-widest">Explorar</a>
+  </nav>
+</header>
+
+<!-- ================= HERO ================= -->
+<section id="hero" class="relative min-h-[100vh] flex items-center overflow-hidden bg-grid">
+  <div class="aurora w-[520px] h-[520px] bg-redmetal-500 -top-40 -left-32"></div>
+  <div class="aurora w-[420px] h-[420px] bg-chrome-500 bottom-0 right-0"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-10 items-center w-full pt-24">
+
+    <div class="md:col-span-7">
+      <div class="nav-load flex items-center gap-3 mb-6">
+        <span class="w-2 h-2 rounded-full bg-redmetal-400 animate-pulse-soft"></span>
+        <span class="font-mono text-xs uppercase tracking-[0.3em] text-chrome-500">Design System · v1.0 · Hex Grip Series</span>
+      </div>
+
+      <h1 id="hero-title" class="font-display font-semibold tracking-tighter leading-[0.95] text-6xl md:text-8xl">
+        <span class="text-reveal-wrapper"><span class="text-reveal-content delay-100">Precisão</span></span><br/>
+        <span class="text-reveal-wrapper"><span class="text-reveal-content delay-300 bg-gradient-to-r from-redmetal-300 via-redmetal-400 to-redmetal-700 bg-clip-text text-transparent">metálica.</span></span>
+      </h1>
+
+      <p class="reveal delay-500 mt-6 max-w-md text-lg text-chrome-300 leading-relaxed">
+        Um sistema de design forjado no corpo hexagonal vermelho-metálico e no grip cromado recartilhado da caneta SÍMÓVEL — cor, tipografia, componentes e movimento em uma única linguagem.
+      </p>
+
+      <div class="reveal delay-700 mt-9 flex flex-wrap items-center gap-4">
+        <a href="#components" class="beam-button btn-primary rounded-md px-7 py-3.5 font-medium text-sm inline-flex items-center gap-2">
+          Ver Componentes
+          <iconify-icon icon="solar:arrow-right-up-linear" class="text-lg"></iconify-icon>
+        </a>
+        <a href="#colors" class="btn-outline rounded-md px-7 py-3.5 font-medium text-sm inline-flex items-center gap-2">
+          Paleta de Cores
+          <iconify-icon icon="solar:palette-linear" class="text-lg"></iconify-icon>
+        </a>
+      </div>
+
+      <div class="reveal delay-700 mt-12 flex gap-8 font-mono text-xs uppercase tracking-widest text-chrome-500">
+        <div><span class="block text-3xl font-display font-semibold text-white">14</span>Componentes</div>
+        <div><span class="block text-3xl font-display font-semibold text-white">05</span>Tokens de cor</div>
+        <div><span class="block text-3xl font-display font-semibold text-white">6</span>Faces hex</div>
+      </div>
+    </div>
+
+    <div class="md:col-span-5 relative flex flex-col items-center justify-center h-[560px]">
+      <div class="pen-wrap flashlight-card relative" style="transform:rotate(-14deg)" onmousemove="const r=this.getBoundingClientRect();this.style.setProperty('--mouse-x',(event.clientX-r.left)+'px');this.style.setProperty('--mouse-y',(event.clientY-r.top)+'px');">
+        <div class="pen-click mx-auto"></div>
+        <div class="pen-body mx-auto relative">
+          <div class="pen-clip -right-1"></div>
+          <div class="pen-ruler">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="absolute bottom-6 left-1/2 -translate-x-1/2 text-white font-mono text-[10px] tracking-[0.3em] rotate-90 origin-center whitespace-nowrap opacity-90">SÍMÓVEL</div>
+          <div class="pen-grip bottom-0"></div>
+        </div>
+        <div class="pen-tip mx-auto"></div>
+      </div>
+      <div class="pen-shadow mt-8 reveal active"></div>
+      <span class="reveal delay-500 absolute top-2 right-2 glass-badge px-3 py-1 text-[10px] font-mono uppercase tracking-widest text-white">Hex · Grip · Chrome</span>
+    </div>
+  </div>
+
+  <div class="absolute bottom-0 inset-x-0 border-t border-white/10 glass-panel">
+    <div class="marquee-container py-3">
+      <div class="marquee-content font-mono text-xs uppercase tracking-widest text-chrome-500">
+        <span>Vermelho Metálico #C41E2B</span><span class="text-redmetal-400">✦</span>
+        <span>Prata Cromado #D4D4D8</span><span class="text-redmetal-400">✦</span>
+        <span>Grip Recartilhado</span><span class="text-redmetal-400">✦</span>
+        <span>Régua Gravada mm</span><span class="text-redmetal-400">✦</span>
+        <span>Corpo Hexagonal</span><span class="text-redmetal-400">✦</span>
+      </div>
+      <div class="marquee-content font-mono text-xs uppercase tracking-widest text-chrome-500" aria-hidden="true">
+        <span>Vermelho Metálico #C41E2B</span><span class="text-redmetal-400">✦</span>
+        <span>Prata Cromado #D4D4D8</span><span class="text-redmetal-400">✦</span>
+        <span>Grip Recartilhado</span><span class="text-redmetal-400">✦</span>
+        <span>Régua Gravada mm</span><span class="text-redmetal-400">✦</span>
+        <span>Corpo Hexagonal</span><span class="text-redmetal-400">✦</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TYPOGRAPHY ================= -->
+<section id="typography" class="relative py-28 border-t border-border">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="reveal font-mono text-xs uppercase tracking-widest text-redmetal-400 mb-3">01 · Tipografia</div>
+    <h2 class="reveal font-display text-4xl md:text-5xl font-medium tracking-tight mb-4">Escala tipográfica</h2>
+    <p class="reveal delay-100 text-chrome-500 max-w-xl mb-16">Primária: <b class="text-white">Inter</b> (100–900, via Google Fonts) para corpo de texto; <b class="text-white">Space Grotesk</b> para display/headings; <b class="text-white">JetBrains Mono</b> para labels, badges e dados técnicos. Fallback stack: <code class="font-mono text-chrome-300">-apple-system, Segoe UI, Roboto, sans-serif</code>.</p>
+
+    <div class="space-y-8">
+      <div class="reveal border-b border-border pb-6 flex flex-wrap items-end justify-between gap-4">
+        <h1 class="font-display font-semibold tracking-tighter leading-none text-7xl">Aa Hexagonal</h1>
+        <div class="font-mono text-xs text-chrome-500 text-right leading-relaxed">H1 · Space Grotesk 600<br/>96px / 1.0 / -0.03em / none</div>
+      </div>
+      <div class="reveal border-b border-border pb-6 flex flex-wrap items-end justify-between gap-4">
+        <h2 class="font-display font-medium tracking-tight text-6xl">Aa Grip Cromado</h2>
+        <div class="font-mono text-xs text-chrome-500 text-right leading-relaxed">H2 · Space Grotesk 500<br/>60px / 1.05 / -0.02em / none</div>
+      </div>
+      <div class="reveal border-b border-border pb-6 flex flex-wrap items-end justify-between gap-4">
+        <h3 class="font-display font-medium tracking-tight text-4xl">Aa Corpo Metálico</h3>
+        <div class="font-mono text-xs text-chrome-500 text-right leading-relaxed">H3 · Space Grotesk 500<br/>36px / 1.15 / -0.01em / none</div>
+      </div>
+      <div class="reveal border-b border-border pb-6 flex flex-wrap items-end justify-between gap-4">
+        <h4 class="font-sans font-semibold text-2xl">Aa Régua em Milímetros</h4>
+        <div class="font-mono text-xs text-chrome-500 text-right leading-relaxed">H4 · Inter 600<br/>24px / 1.3 / -0.01em / none</div>
+      </div>
+      <div class="reveal border-b border-border pb-6 flex flex-wrap items-end justify-between gap-4">
+        <h5 class="font-sans font-semibold text-xl">Aa Ponta Recartilhada</h5>
+        <div class="font-mono text-xs text-chrome-500 text-right leading-relaxed">H5 · Inter 600<br/>20px / 1.4 / 0 / none</div>
+      </div>
+      <div class="reveal border-b border-border pb-6 flex flex-wrap items-end justify-between gap-4">
+        <h6 class="font-mono font-medium text-sm uppercase tracking-widest">Aa Clipe Lateral</h6>
+        <div class="font-mono text-xs text-chrome-500 text-right leading-relaxed">H6 · JetBrains Mono 500<br/>14px / 1.4 / 0.08em / uppercase</div>
+      </div>
+      <div class="reveal border-b border-border pb-6 flex flex-wrap items-end justify-between gap-4">
+        <p class="text-lg leading-relaxed max-w-md text-chrome-100">Body Large — usado em introduções de seção e descrições de destaque sobre o produto.</p>
+        <div class="font-mono text-xs text-chrome-500 text-right leading-relaxed">Body-lg · Inter 400<br/>18px / 1.7 / 0 / none</div>
+      </div>
+      <div class="reveal border-b border-border pb-6 flex flex-wrap items-end justify-between gap-4">
+        <p class="text-base leading-relaxed max-w-md text-chrome-300">Body — texto padrão de parágrafo, usado na maior parte do conteúdo corrido da documentação.</p>
+        <div class="font-mono text-xs text-chrome-500 text-right leading-relaxed">Body · Inter 400<br/>16px / 1.6 / 0 / none</div>
+      </div>
+      <div class="reveal border-b border-border pb-6 flex flex-wrap items-end justify-between gap-4">
+        <p class="text-sm leading-relaxed max-w-md text-chrome-500">Body Small — legendas, notas de rodapé e texto de apoio secundário.</p>
+        <div class="font-mono text-xs text-chrome-500 text-right leading-relaxed">Body-sm · Inter 400<br/>14px / 1.5 / 0.01em / none</div>
+      </div>
+      <div class="reveal flex flex-wrap items-end justify-between gap-4">
+        <span class="font-mono text-xs uppercase tracking-widest text-redmetal-400">Label / Caption · 01mm</span>
+        <div class="font-mono text-xs text-chrome-500 text-right leading-relaxed">Label · JetBrains Mono 500<br/>12px / 1.4 / 0.16em / uppercase</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COLORS ================= -->
+<section id="colors" class="relative py-28 border-t border-border bg-obsidian">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="reveal font-mono text-xs uppercase tracking-widest text-redmetal-400 mb-3">02 · Cor</div>
+    <h2 class="reveal font-display text-4xl md:text-5xl font-medium tracking-tight mb-4">Sistema de cores</h2>
+    <p class="reveal delay-100 text-chrome-500 max-w-xl mb-14">Derivado diretamente do produto: vermelho metálico (corpo), prata cromado (grip/clipe/botão/ponta) e branco (texto, régua, fundo infinito).</p>
+
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-16">
+      <div class="reveal swatch">
+        <div class="h-28 rounded-lg" style="background:#3D060B"></div>
+        <div class="mt-3 font-mono text-xs"><div class="text-white">Red 900 · primary/decorative</div><div class="text-chrome-500">#3D060B · rgb(61,6,11) · hsl(354,82%,13%)</div></div>
+      </div>
+      <div class="reveal swatch delay-100">
+        <div class="h-28 rounded-lg" style="background:#C41E2B"></div>
+        <div class="mt-3 font-mono text-xs"><div class="text-white">Red 500 · primary</div><div class="text-chrome-500">#C41E2B · rgb(196,30,43) · hsl(354,73%,44%)</div></div>
+      </div>
+      <div class="reveal swatch delay-200">
+        <div class="h-28 rounded-lg" style="background:#E8394A"></div>
+        <div class="mt-3 font-mono text-xs"><div class="text-white">Red 400 · hover/accent</div><div class="text-chrome-500">#E8394A · rgb(232,57,74) · hsl(355,76%,57%)</div></div>
+      </div>
+      <div class="reveal swatch delay-300">
+        <div class="h-28 rounded-lg" style="background:#FF6B7A"></div>
+        <div class="mt-3 font-mono text-xs"><div class="text-white">Red 300 · glow/feedback</div><div class="text-chrome-500">#FF6B7A · rgb(255,107,122) · hsl(355,100%,71%)</div></div>
+      </div>
+      <div class="reveal swatch delay-500">
+        <div class="h-28 rounded-lg" style="background:linear-gradient(135deg,#FF6B7A,#C41E2B,#3D060B)"></div>
+        <div class="mt-3 font-mono text-xs"><div class="text-white">Gradient · brand</div><div class="text-chrome-500">135deg 300→500→900</div></div>
+      </div>
+
+      <div class="reveal swatch">
+        <div class="h-28 rounded-lg" style="background:#F4F4F5"></div>
+        <div class="mt-3 font-mono text-xs"><div class="text-white">Chrome 100 · text-inverse/bg</div><div class="text-chrome-500">#F4F4F5 · rgb(244,244,245) · hsl(240,4%,96%)</div></div>
+      </div>
+      <div class="reveal swatch delay-100">
+        <div class="h-28 rounded-lg" style="background:#D4D4D8"></div>
+        <div class="mt-3 font-mono text-xs"><div class="text-white">Chrome 300 · border/secondary</div><div class="text-chrome-500">#D4D4D8 · rgb(212,212,216) · hsl(240,5%,84%)</div></div>
+      </div>
+      <div class="reveal swatch delay-200">
+        <div class="h-28 rounded-lg" style="background:#9A9AA0"></div>
+        <div class="mt-3 font-mono text-xs"><div class="text-white">Chrome 500 · neutral</div><div class="text-chrome-500">#9A9AA0 · rgb(154,154,160) · hsl(240,3%,62%)</div></div>
+      </div>
+      <div class="reveal swatch delay-300">
+        <div class="h-28 rounded-lg" style="background:#5B5B60"></div>
+        <div class="mt-3 font-mono text-xs"><div class="text-white">Chrome 700 · disabled/border</div><div class="text-chrome-500">#5B5B60 · rgb(91,91,96) · hsl(240,3%,37%)</div></div>
+      </div>
+      <div class="reveal swatch delay-500">
+        <div class="h-28 rounded-lg border border-white/10" style="background:linear-gradient(180deg,#F4F4F5,#9A9AA0 55%,#5B5B60)"></div>
+        <div class="mt-3 font-mono text-xs"><div class="text-white">Gradient · chrome</div><div class="text-chrome-500">180deg 100→500→700</div></div>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-10">
+      <div class="reveal">
+        <div class="font-mono text-xs uppercase tracking-widest text-chrome-500 mb-4">Neutros &amp; feedback</div>
+        <div class="grid grid-cols-4 gap-3">
+          <div class="swatch"><div class="h-16 rounded-md bg-void border border-border"></div><div class="mt-2 font-mono text-[10px] text-chrome-500">Void #0A0A0A</div></div>
+          <div class="swatch"><div class="h-16 rounded-md bg-white"></div><div class="mt-2 font-mono text-[10px] text-chrome-500">White #FFFFFF</div></div>
+          <div class="swatch"><div class="h-16 rounded-md" style="background:#16A34A"></div><div class="mt-2 font-mono text-[10px] text-chrome-500">Success #16A34A</div></div>
+          <div class="swatch"><div class="h-16 rounded-md" style="background:#F59E0B"></div><div class="mt-2 font-mono text-[10px] text-chrome-500">Warning #F59E0B</div></div>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="font-mono text-xs uppercase tracking-widest text-chrome-500 mb-4">Variantes de opacidade — Red 500</div>
+        <div class="flex gap-2">
+          <div class="swatch flex-1 h-16 rounded-md" style="background:rgba(196,30,43,1)"></div>
+          <div class="swatch flex-1 h-16 rounded-md" style="background:rgba(196,30,43,.7)"></div>
+          <div class="swatch flex-1 h-16 rounded-md" style="background:rgba(196,30,43,.4)"></div>
+          <div class="swatch flex-1 h-16 rounded-md" style="background:rgba(196,30,43,.15)"></div>
+        </div>
+        <div class="mt-4 font-mono text-[11px] text-chrome-500 leading-relaxed">
+          Uso contextual: <span class="text-white">texto</span> → Red 400 sobre Void (AA); <span class="text-white">background</span> → Red 500/900 com texto branco (AAA); <span class="text-white">border</span> → Chrome 700 padrão, Red 400 em hover/focus; <span class="text-white">disabled</span> → Chrome 700 a 35% opacidade.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPONENTS ================= -->
+<section id="components" class="relative py-28 border-t border-border">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="reveal font-mono text-xs uppercase tracking-widest text-redmetal-400 mb-3">03 · Componentes</div>
+    <h2 class="reveal font-display text-4xl md:text-5xl font-medium tracking-tight mb-16">UI Components</h2>
+
+    <!-- Buttons -->
+    <div class="reveal mb-20">
+      <h3 class="font-display text-xl font-medium mb-6 flex items-center gap-2"><iconify-icon icon="solar:cursor-linear"></iconify-icon> Buttons</h3>
+      <div class="flex flex-wrap gap-4 items-center">
+        <button class="beam-button btn-primary rounded-md px-6 py-3 text-sm font-medium">Primary</button>
+        <button class="btn-chrome rounded-md px-6 py-3 text-sm font-medium">Chrome</button>
+        <button class="btn-outline rounded-md px-6 py-3 text-sm font-medium">Outline</button>
+        <button class="btn-primary btn-disabled rounded-md px-6 py-3 text-sm font-medium" disabled>Disabled</button>
+        <button class="relative rounded-full w-12 h-12 flex items-center justify-center btn-chrome beam-ring p-[2px]">
+          <span class="w-full h-full rounded-full bg-void flex items-center justify-center"><iconify-icon icon="solar:arrow-right-linear" class="text-white"></iconify-icon></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Inputs -->
+    <div class="reveal mb-20">
+      <h3 class="font-display text-xl font-medium mb-6 flex items-center gap-2"><iconify-icon icon="solar:pen-new-square-linear"></iconify-icon> Inputs</h3>
+      <div class="grid md:grid-cols-3 gap-4 max-w-3xl">
+        <input class="input-field rounded-md px-4 py-3 text-sm" placeholder="nome@email.com" />
+        <input class="input-field rounded-md px-4 py-3 text-sm border-redmetal-400" placeholder="Focus state" />
+        <input class="input-field rounded-md px-4 py-3 text-sm opacity-40 cursor-not-allowed" placeholder="Disabled" disabled />
+      </div>
+    </div>
+
+    <!-- Cards -->
+    <div class="reveal mb-20">
+      <h3 class="font-display text-xl font-medium mb-6 flex items-center gap-2"><iconify-icon icon="solar:card-2-linear"></iconify-icon> Cards</h3>
+      <div class="grid md:grid-cols-3 gap-5">
+        <div class="card-hex flashlight-card rounded-xl p-6" onmousemove="const r=this.getBoundingClientRect();this.style.setProperty('--mouse-x',(event.clientX-r.left)+'px');this.style.setProperty('--mouse-y',(event.clientY-r.top)+'px');">
+          <iconify-icon icon="solar:ruler-linear" class="text-2xl text-redmetal-400"></iconify-icon>
+          <h4 class="font-display font-medium mt-4 mb-2">Régua Gravada</h4>
+          <p class="text-sm text-chrome-500">Marcações em mm gravadas em uma das faces do corpo hexagonal.</p>
+        </div>
+        <div class="card-hex flashlight-card rounded-xl p-6" onmousemove="const r=this.getBoundingClientRect();this.style.setProperty('--mouse-x',(event.clientX-r.left)+'px');this.style.setProperty('--mouse-y',(event.clientY-r.top)+'px');">
+          <iconify-icon icon="solar:magnet-linear" class="text-2xl text-redmetal-400"></iconify-icon>
+          <h4 class="font-display font-medium mt-4 mb-2">Grip Recartilhado</h4>
+          <p class="text-sm text-chrome-500">Textura cromada cruzada para maior aderência no toque.</p>
+        </div>
+        <div class="card-hex flashlight-card rounded-xl p-6" onmousemove="const r=this.getBoundingClientRect();this.style.setProperty('--mouse-x',(event.clientX-r.left)+'px');this.style.setProperty('--mouse-y',(event.clientY-r.top)+'px');">
+          <iconify-icon icon="solar:hexagon-linear" class="text-2xl text-redmetal-400"></iconify-icon>
+          <h4 class="font-display font-medium mt-4 mb-2">Corpo Hexagonal</h4>
+          <p class="text-sm text-chrome-500">Seis faces em vermelho metálico, antirrolamento por design.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navbars -->
+    <div class="reveal mb-20">
+      <h3 class="font-display text-xl font-medium mb-6 flex items-center gap-2"><iconify-icon icon="solar:menu-dots-linear"></iconify-icon> Navbars</h3>
+      <div class="glass-panel rounded-full px-6 py-3 flex items-center justify-between max-w-xl">
+        <span class="font-display font-semibold text-sm">SÍMÓVEL</span>
+        <div class="flex gap-4 font-mono text-xs text-chrome-500"><a class="hover:text-white" href="#">Produto</a><a class="hover:text-white" href="#">Specs</a><a class="hover:text-white" href="#">Loja</a></div>
+        <button class="btn-primary rounded-full px-4 py-1.5 text-xs">Comprar</button>
+      </div>
+    </div>
+
+    <!-- Badges -->
+    <div class="reveal mb-20">
+      <h3 class="font-display text-xl font-medium mb-6 flex items-center gap-2"><iconify-icon icon="solar:tag-linear"></iconify-icon> Badges</h3>
+      <div class="flex flex-wrap gap-3">
+        <span class="badge-chip rounded-full px-4 py-1.5 text-xs font-mono uppercase tracking-widest">Novo</span>
+        <span class="badge-chip rounded-full px-4 py-1.5 text-xs font-mono uppercase tracking-widest text-redmetal-400 border-redmetal-700">Limitado</span>
+        <span class="badge-chip rounded-full px-4 py-1.5 text-xs font-mono uppercase tracking-widest flex items-center gap-1"><iconify-icon icon="solar:ruler-cross-pen-linear"></iconify-icon> Precision Grip</span>
+      </div>
+    </div>
+
+    <!-- Tooltips -->
+    <div class="reveal mb-20">
+      <h3 class="font-display text-xl font-medium mb-6 flex items-center gap-2"><iconify-icon icon="solar:chat-square-like-linear"></iconify-icon> Tooltips</h3>
+      <span class="tooltip-host relative inline-block btn-outline rounded-md px-6 py-3 text-sm cursor-help">
+        Passe o mouse
+        <span class="tooltip-el">Ponta cromada 0.7mm</span>
+      </span>
+    </div>
+
+    <!-- Modal -->
+    <div class="reveal">
+      <h3 class="font-display text-xl font-medium mb-6 flex items-center gap-2"><iconify-icon icon="solar:square-top-down-linear"></iconify-icon> Modals</h3>
+      <button onclick="document.getElementById('demo-modal').classList.add('open')" class="btn-chrome rounded-md px-6 py-3 text-sm font-medium">Abrir modal</button>
+      <div id="demo-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-6">
+        <div class="modal-panel glass-panel rounded-xl max-w-md w-full p-8">
+          <h4 class="font-display text-2xl font-medium mb-2">Ficha técnica</h4>
+          <p class="text-sm text-chrome-500 mb-6">Corpo hexagonal vermelho-metálico, grip cromado recartilhado, régua gravada, clipe e botão em prata polida.</p>
+          <button onclick="document.getElementById('demo-modal').classList.remove('open')" class="btn-primary rounded-md px-5 py-2.5 text-sm">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ICONS ================= -->
+<section id="icons" class="relative py-28 border-t border-border bg-obsidian">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="reveal font-mono text-xs uppercase tracking-widest text-redmetal-400 mb-3">04 · Ícones</div>
+    <h2 class="reveal font-display text-4xl md:text-5xl font-medium tracking-tight mb-14">Iconografia</h2>
+    <div class="grid grid-cols-3 md:grid-cols-6 gap-4">
+      <div class="icon-tile reveal border border-border rounded-xl flex flex-col items-center justify-center gap-3 py-8"><iconify-icon icon="solar:hexagon-linear" class="text-3xl"></iconify-icon><span class="font-mono text-[10px] uppercase text-chrome-500">Hex</span></div>
+      <div class="icon-tile reveal delay-100 border border-border rounded-xl flex flex-col items-center justify-center gap-3 py-8"><iconify-icon icon="solar:ruler-linear" class="text-3xl"></iconify-icon><span class="font-mono text-[10px] uppercase text-chrome-500">Régua</span></div>
+      <div class="icon-tile reveal delay-200 border border-border rounded-xl flex flex-col items-center justify-center gap-3 py-8"><iconify-icon icon="solar:magnet-linear" class="text-3xl"></iconify-icon><span class="font-mono text-[10px] uppercase text-chrome-500">Grip</span></div>
+      <div class="icon-tile reveal delay-300 border border-border rounded-xl flex flex-col items-center justify-center gap-3 py-8"><iconify-icon icon="solar:pen-new-square-linear" class="text-3xl"></iconify-icon><span class="font-mono text-[10px] uppercase text-chrome-500">Ponta</span></div>
+      <div class="icon-tile reveal delay-500 border border-border rounded-xl flex flex-col items-center justify-center gap-3 py-8"><iconify-icon icon="solar:medal-star-linear" class="text-3xl"></iconify-icon><span class="font-mono text-[10px] uppercase text-chrome-500">Premium</span></div>
+      <div class="icon-tile reveal delay-700 border border-border rounded-xl flex flex-col items-center justify-center gap-3 py-8"><iconify-icon icon="solar:atom-linear" class="text-3xl animate-spin-slow"></iconify-icon><span class="font-mono text-[10px] uppercase text-chrome-500">Sistema</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MOTION ================= -->
+<section id="motion" class="relative py-28 border-t border-border overflow-hidden">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="reveal font-mono text-xs uppercase tracking-widest text-redmetal-400 mb-3">05 · Animação</div>
+    <h2 class="reveal font-display text-4xl md:text-5xl font-medium tracking-tight mb-14">Motion &amp; easing</h2>
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="reveal card-hex rounded-xl p-6 flex flex-col items-center gap-4">
+        <div class="pen-click animate-float"></div>
+        <span class="font-mono text-xs text-chrome-500">float · 7s ease-in-out infinite</span>
+      </div>
+      <div class="reveal delay-100 card-hex rounded-xl p-6 flex flex-col items-center gap-4">
+        <div class="w-12 h-12 rounded-full border-2 border-dashed border-redmetal-400 animate-spin-slow"></div>
+        <span class="font-mono text-xs text-chrome-500">spin-slow · 6s linear infinite</span>
+      </div>
+      <div class="reveal delay-200 card-hex rounded-xl p-6 flex flex-col items-center gap-4">
+        <div class="w-3 h-3 rounded-full bg-redmetal-400 animate-pulse-soft"></div>
+        <span class="font-mono text-xs text-chrome-500">pulse-soft · 2.4s ease-in-out infinite</span>
+      </div>
+    </div>
+    <p class="reveal delay-300 mt-10 font-mono text-xs text-chrome-500">Easing padrão: <span class="text-white">cubic-bezier(0.16, 1, 0.3, 1)</span> · Reveal duration: <span class="text-white">1s–1.2s</span> · Stagger delays: 100 / 200 / 300 / 500 / 700ms</p>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="bg-white text-void py-10">
+  <div class="max-w-6xl mx-auto px-6 flex flex-wrap items-center justify-between gap-4">
+    <span class="font-mono text-xs uppercase tracking-widest">SÍMÓVEL — Design System v1.0</span>
+    <span class="font-mono text-xs uppercase tracking-widest text-chrome-700">Corpo hexagonal · Grip cromado · Fundo infinito branco</span>
+  </div>
+</footer>
+
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    document.querySelector('.nav-load')?.classList.add('loaded');
+  });
+
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('active');
+        if (e.target.querySelector('.text-reveal-wrapper') || e.target.tagName === 'H1' || e.target.tagName === 'H2') {
+          e.target.classList.add('reveal-active');
+        }
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+  document.getElementById('hero-title')?.classList.add('reveal-active');
+
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    document.querySelectorAll('.parallax-el').forEach(el => {
+      const speed = parseFloat(el.dataset.speed || 0.1);
+      el.style.transform = `translateY(${scrolled * speed}px)`;
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ARTOOLS.PRO — A caneta mais tecnológica do mundo.</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Space+Grotesk:wght@300..700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+<style>
+  :root{
+    --ease-out: cubic-bezier(0.16,1,0.3,1);
+    --void:#0A0A0A; --obsidian:#111113; --panel:#141416; --border:#26262A;
+    --red-500:#C41E2B; --red-400:#E8394A; --red-300:#FF6B7A; --red-700:#8A1015; --red-900:#3D060B;
+    --chrome-100:#F4F4F5; --chrome-300:#D4D4D8; --chrome-500:#9A9AA0; --chrome-700:#5B5B60;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--void);color:var(--chrome-100);font-family:'Inter',sans-serif;overflow-x:hidden;}
+
+  .font-display{font-family:'Space Grotesk','Inter',sans-serif;}
+  .font-mono{font-family:'JetBrains Mono',monospace;}
+
+  /* ---------- background grid + aurora (ported from design_system.html hero) ---------- */
+  .bg-grid{
+    position:absolute;inset:0;z-index:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+    background-size:44px 44px;
+  }
+  .aurora{position:absolute;z-index:0;border-radius:9999px;filter:blur(120px);opacity:.35;pointer-events:none;}
+
+  /* ---------- noise overlay (ported from design_system.html) ---------- */
+  .noise{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.035;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  /* ---------- header (ported from design_system.html glass-panel nav) ---------- */
+  header{
+    position:fixed;top:1rem;inset-inline:1rem;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:.7rem .9rem .7rem 1.25rem;border-radius:999px;
+    background:rgba(20,20,22,.55);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,.08);
+    max-width:72rem;margin:0 auto;color:var(--chrome-100);
+  }
+  .logo{display:flex;align-items:center;gap:.5rem;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:1rem;letter-spacing:.02em;}
+  .logo .sub{color:var(--chrome-500);font-weight:400;}
+  .nav-links{display:flex;gap:2.5rem;font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--chrome-500);}
+  .nav-links a{color:inherit;text-decoration:none;transition:color .3s var(--ease-out);}
+  .nav-links a:hover{color:#fff;}
+  @media (max-width:768px){.nav-links{display:none;}}
+
+  /* ---------- hero ---------- */
+  /* extra scroll distance for the video panel to expand through, while the hero itself stays put (sticky) */
+  .hero-scrub-wrap{position:relative;height:300vh;}
+  #hero{position:sticky;top:0;min-height:100vh;height:100vh;overflow:hidden;}
+
+  /* ---------- video background panel (starts at ~80%, expands to 100% on scroll) ---------- */
+  .video-bg-frame{
+    position:absolute;z-index:1;
+    top:10%;left:10%;right:10%;bottom:10%;
+    border-radius:1.5rem;overflow:hidden;
+    box-shadow:0 40px 100px -40px rgba(0,0,0,.75);
+  }
+  .video-bg-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .video-bg-frame::after{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,.05) 35%, rgba(0,0,0,.15) 65%, rgba(0,0,0,.55) 100%);
+  }
+  .video-badge{
+    position:absolute;top:1.25rem;right:1.25rem;z-index:2;
+    background:rgba(20,20,22,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.15);border-radius:999px;
+    padding:.4rem .85rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:#fff;
+  }
+
+  .hero-grid{
+    position:relative;z-index:10;max-width:80rem;margin:0 auto;width:100%;height:100%;
+    padding:0 clamp(1.5rem,5vw,3rem);
+    display:flex;align-items:center;
+  }
+
+  .hero-eyebrow{
+    display:flex;align-items:center;gap:.6rem;margin-bottom:1.5rem;
+    font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;color:var(--chrome-500);
+  }
+  .hero-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--red-400);box-shadow:0 0 8px var(--red-400);}
+
+  .hero-title{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;
+    font-size:clamp(2.6rem,5.5vw,4.6rem);line-height:1.02;letter-spacing:-0.03em;
+    color:#fff;
+  }
+  .hero-title .accent{
+    background:linear-gradient(90deg,var(--red-300),var(--red-400),var(--red-700));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+
+  .hero-desc{margin-top:1.5rem;max-width:460px;font-size:1.05rem;line-height:1.7;color:var(--chrome-300);}
+
+  .hero-actions{margin-top:2.25rem;display:flex;flex-wrap:wrap;gap:1rem;}
+
+  /* ---------- buttons (ported from design_system.html btn-primary / btn-outline) ---------- */
+  .btn-dark{
+    position:relative;overflow:hidden;isolation:isolate;
+    background:linear-gradient(135deg,var(--red-400),var(--red-500));color:#fff;border:none;
+    padding:.95rem 2rem;border-radius:6px;font-size:.9rem;font-weight:500;letter-spacing:.01em;
+    box-shadow:0 8px 24px -8px rgba(196,30,43,.65);
+    transition:transform .35s var(--ease-out), box-shadow .35s var(--ease-out);
+    cursor:pointer;
+  }
+  .btn-dark:hover{transform:translateY(-2px);box-shadow:0 14px 34px -10px rgba(196,30,43,.85);}
+  .btn-dark:active{transform:translateY(0) scale(.98);}
+  @keyframes shimmer{from{transform:translateX(-150%) skewX(-15deg);}to{transform:translateX(250%) skewX(-15deg);}}
+  .btn-dark::after{
+    content:'';position:absolute;top:0;left:0;width:40%;height:100%;
+    background:linear-gradient(115deg,transparent,rgba(255,255,255,.55),transparent);
+    animation:shimmer 2.6s infinite;z-index:1;
+  }
+
+  .btn-outline{
+    background:transparent;color:var(--chrome-100);border:1px solid rgba(255,255,255,.18);
+    padding:.95rem 2rem;border-radius:6px;font-size:.9rem;font-weight:500;letter-spacing:.01em;
+    transition:all .35s var(--ease-out);cursor:pointer;
+  }
+  .btn-outline:hover{border-color:var(--red-400);background:rgba(196,30,43,.12);}
+
+  /* ---------- stats row ---------- */
+  .hero-stats{margin-top:3rem;display:flex;gap:2.5rem;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--chrome-300);}
+  .hero-stats b{display:block;font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:600;color:#fff;letter-spacing:0;text-transform:none;margin-bottom:.15rem;}
+</style>
+</head>
+
+<body>
+
+<div class="noise"></div>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 24 24" width="22" height="22"><polygon points="12,1 22,7 22,17 12,23 2,17 2,7" fill="none" stroke="url(#gradlogo)" stroke-width="2"/>
+      <defs><linearGradient id="gradlogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E8394A"/><stop offset="100%" stop-color="#8A1015"/></linearGradient></defs>
+    </svg>
+    ARTOOLS.PRO <span class="sub">/precision</span>
+  </div>
+  <nav class="nav-links">
+    <a href="#design">Design</a>
+    <a href="#technology">Technology</a>
+    <a href="#specs">Specs</a>
+  </nav>
+  <a href="#buy" class="btn-dark" style="padding:.65rem 1.4rem;font-size:.75rem;">Comprar</a>
+</header>
+
+<div class="hero-scrub-wrap">
+  <section id="hero">
+    <div class="bg-grid"></div>
+    <div class="aurora" style="width:520px;height:520px;background:var(--red-500);top:-10rem;left:-8rem;"></div>
+    <div class="aurora" style="width:420px;height:420px;background:var(--chrome-500);bottom:-6rem;right:-6rem;"></div>
+
+    <div class="video-bg-frame" id="video-bg-frame">
+      <video id="hero-video" src="assets/video_caneta_h_black.mp4" muted playsinline preload="auto"></video>
+      <span class="video-badge" data-anim>Titanium · 4K · Precision</span>
+    </div>
+
+    <div class="hero-grid">
+      <div>
+        <div class="hero-eyebrow" data-anim><span class="dot"></span>Artools Precision Pen · V2</div>
+
+        <h1 class="hero-title" data-anim>A caneta mais<br/><span class="accent">tecnológica do mundo.</span></h1>
+
+        <p class="hero-desc" data-anim>A Artools Precision Pen redefine o equilíbrio entre engenharia de precisão e design atemporal — cada detalhe forjado para durar décadas.</p>
+
+        <div class="hero-actions" data-anim>
+          <a href="#buy" class="btn-dark">Comprar Agora</a>
+          <a href="#explore" class="btn-outline">Explorar ↓</a>
+        </div>
+
+        <div class="hero-stats" data-anim>
+          <div><b>0.7mm</b>Ponta de precisão</div>
+          <div><b>Ti-6Al</b>Liga de titânio</div>
+          <div><b>10 anos</b>Garantia</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  gsap.from('[data-anim]', {
+    y: 20, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.12, delay: 0.2
+  });
+
+  const frame = document.getElementById('video-bg-frame');
+  const video = document.getElementById('hero-video');
+  const fadeEls = ['.hero-eyebrow', '.hero-title', '.hero-desc', '.hero-actions', '.hero-stats', '.video-badge'];
+
+  let targetTime = 0;
+  let seeking = false;
+  video.addEventListener('seeked', () => { seeking = false; });
+
+  // decoupled from scroll events: only issues a new seek once the previous one finished decoding
+  (function tick() {
+    if (!seeking && video.duration && Math.abs(video.currentTime - targetTime) > 0.01) {
+      seeking = true;
+      video.currentTime = targetTime;
+    }
+    requestAnimationFrame(tick);
+  })();
+
+  ScrollTrigger.create({
+    trigger: '.hero-scrub-wrap',
+    start: 'top top',
+    end: 'bottom bottom',
+    scrub: true,
+    onUpdate(self) {
+      const p = self.progress;
+      const pad = 10 - 10 * p; // 10% -> 0%: panel grows from 80% to full-bleed
+      frame.style.inset = pad + '%';
+      frame.style.borderRadius = (24 - 24 * p) + 'px';
+
+      const fadeP = Math.min(p / 0.2, 1); // content fully gone by the first 20% of the scroll
+      gsap.set(fadeEls, { opacity: 1 - fadeP, y: -20 * fadeP });
+
+      if (video.duration) targetTime = p * video.duration;
+    }
+  });
+</script>
+
+</body>
+</html>
