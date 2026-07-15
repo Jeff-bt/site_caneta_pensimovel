@@ -301,14 +301,85 @@
   .glow-eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--red-400);box-shadow:0 0 10px var(--red-400);flex-shrink:0;}
   .glow-box h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.15;letter-spacing:-.02em;color:#fff;}
   .glow-box p{margin-top:1rem;font-size:.98rem;line-height:1.65;color:var(--chrome-300);}
+
+  /* ================= FINAL POLISH ================= */
+  ::selection{background:var(--red-500);color:#fff;}
+
+  html{scrollbar-color:var(--red-700) var(--void);scrollbar-width:thin;}
+  ::-webkit-scrollbar{width:9px;}
+  ::-webkit-scrollbar-track{background:var(--void);}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(var(--red-500),var(--red-700));border-radius:5px;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--red-400);}
+
+  /* cinematic vignette + top progress bar */
+  .vignette{position:fixed;inset:0;z-index:39;pointer-events:none;
+    background:radial-gradient(120% 90% at 50% 0%, transparent 55%, rgba(0,0,0,.55) 100%);
+  }
+  .progress-bar{position:fixed;top:0;left:0;height:2px;width:0%;z-index:60;
+    background:linear-gradient(90deg,var(--red-700),var(--red-400),var(--red-300));
+    box-shadow:0 0 10px rgba(232,57,74,.7);transition:width .1s linear;
+  }
+
+  /* header reacts to scroll */
+  header{transition:border-color .4s var(--ease-out),background .4s var(--ease-out),padding .4s var(--ease-out);}
+  header.scrolled{background:rgba(10,10,10,.75);border-color:rgba(232,57,74,.25);}
+  .nav-links a.active{color:var(--red-300);}
+
+  /* section-side navigation dots */
+  .section-dots{position:fixed;right:1.4rem;top:50%;transform:translateY(-50%);z-index:50;
+    display:flex;flex-direction:column;gap:1.1rem;
+  }
+  @media (max-width:768px){.section-dots{display:none;}}
+  .section-dots a{width:8px;height:8px;border-radius:50%;background:transparent;border:1px solid rgba(255,255,255,.3);
+    transition:all .35s var(--ease-out);
+  }
+  .section-dots a.active{background:var(--red-400);border-color:var(--red-400);box-shadow:0 0 10px var(--red-400);transform:scale(1.3);}
+
+  /* glowing fold dividers */
+  #specs::before, #showcase::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:1px;z-index:2;
+    background:linear-gradient(90deg,transparent,rgba(232,57,74,.55),transparent);
+    box-shadow:0 0 12px rgba(232,57,74,.4);
+  }
+
+  /* extra hover detail */
+  .specs-icon{transition:transform .4s var(--ease-out),background .4s var(--ease-out);}
+  .specs-card:hover .specs-icon{transform:rotate(-8deg) scale(1.08);background:rgba(196,30,43,.2);}
+  .arch-feature{transition:transform .4s var(--ease-out);}
+  .arch-feature:hover{transform:translateX(6px);}
+
+  /* back to top */
+  .back-to-top{position:fixed;right:1.4rem;bottom:1.4rem;z-index:50;width:2.75rem;height:2.75rem;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;background:rgba(20,20,22,.65);backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,.12);color:var(--chrome-300);cursor:pointer;
+    opacity:0;pointer-events:none;transform:translateY(10px);
+    transition:opacity .35s var(--ease-out),transform .35s var(--ease-out),border-color .35s var(--ease-out),color .35s var(--ease-out);
+  }
+  .back-to-top.visible{opacity:1;pointer-events:auto;transform:translateY(0);}
+  .back-to-top:hover{border-color:var(--red-400);color:#fff;}
+  .back-to-top svg{width:1.1rem;height:1.1rem;}
+
+  /* ---------- footer ---------- */
+  footer{position:relative;background:var(--obsidian);border-top:1px solid var(--border);padding:4rem 0 2rem;overflow:hidden;}
+  .footer-wrap{position:relative;z-index:10;max-width:80rem;margin:0 auto;padding:0 clamp(1.5rem,5vw,3rem);}
+  .footer-top{display:flex;flex-wrap:wrap;gap:2rem;justify-content:space-between;align-items:center;padding-bottom:2.5rem;border-bottom:1px solid var(--border);}
+  .footer-tagline{margin-top:.5rem;max-width:22rem;font-size:.85rem;line-height:1.6;color:var(--chrome-500);}
+  .footer-links{display:flex;gap:2rem;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--chrome-500);}
+  .footer-links a{color:inherit;text-decoration:none;transition:color .3s var(--ease-out);}
+  .footer-links a:hover{color:var(--red-300);}
+  .footer-bottom{margin-top:2rem;display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;
+    font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.08em;color:var(--chrome-700);
+  }
 </style>
 </head>
 
 <body>
 
 <div class="noise"></div>
+<div class="vignette"></div>
+<div class="progress-bar" id="progress-bar"></div>
 
-<header>
+<header id="site-header">
   <div class="logo">
     <svg viewBox="0 0 24 24" width="22" height="22"><polygon points="12,1 22,7 22,17 12,23 2,17 2,7" fill="none" stroke="url(#gradlogo)" stroke-width="2"/>
       <defs><linearGradient id="gradlogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E8394A"/><stop offset="100%" stop-color="#8A1015"/></linearGradient></defs>
@@ -316,12 +387,23 @@
     ARTOOLS.PRO <span class="sub">/precision</span>
   </div>
   <nav class="nav-links">
-    <a href="#design">Design</a>
-    <a href="#technology">Technology</a>
-    <a href="#specs">Specs</a>
+    <a href="#architecture" data-nav>Design</a>
+    <a href="#showcase" data-nav>Technology</a>
+    <a href="#specs" data-nav>Specs</a>
   </nav>
   <a href="#buy" class="btn-dark" style="padding:.65rem 1.4rem;font-size:.75rem;">Comprar</a>
 </header>
+
+<div class="section-dots" id="section-dots">
+  <a href="#hero" data-dot></a>
+  <a href="#architecture" data-dot></a>
+  <a href="#specs" data-dot></a>
+  <a href="#showcase" data-dot></a>
+</div>
+
+<button class="back-to-top" id="back-to-top" aria-label="Voltar ao topo">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+</button>
 
 <div class="hero-scrub-wrap">
   <section id="hero">
@@ -344,7 +426,7 @@
 
         <div class="hero-actions" data-anim>
           <a href="#buy" class="btn-dark">Comprar Agora</a>
-          <a href="#explore" class="btn-outline">Explorar ↓</a>
+          <a href="#architecture" class="btn-outline">Explorar ↓</a>
         </div>
 
         <div class="hero-stats" data-anim>
@@ -536,6 +618,32 @@
   </div>
 </section>
 
+<footer>
+  <div class="footer-wrap">
+    <div class="footer-top">
+      <div>
+        <div class="logo">
+          <svg viewBox="0 0 24 24" width="20" height="20"><polygon points="12,1 22,7 22,17 12,23 2,17 2,7" fill="none" stroke="url(#gradlogo2)" stroke-width="2"/>
+            <defs><linearGradient id="gradlogo2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E8394A"/><stop offset="100%" stop-color="#8A1015"/></linearGradient></defs>
+          </svg>
+          ARTOOLS.PRO <span class="sub">/precision</span>
+        </div>
+        <p class="footer-tagline">Engenharia de precisão aplicada ao objeto mais usado do seu dia. Feita para durar décadas, não temporadas.</p>
+      </div>
+      <nav class="footer-links">
+        <a href="#hero">Início</a>
+        <a href="#architecture">Design</a>
+        <a href="#showcase">Technology</a>
+        <a href="#specs">Specs</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Artools.pro — Todos os direitos reservados.</span>
+      <span>Feita para quem escreve como projeta.</span>
+    </div>
+  </div>
+</footer>
+
 <script>
   gsap.registerPlugin(ScrollTrigger);
 
@@ -633,6 +741,36 @@
       toggleActions: 'play none none reverse',
     }
   }).to('[data-glow]', { y: 0, opacity: 1, duration: .9, ease: 'power3.out' });
+
+  // ---------- final polish: progress bar, header state, section dots, back-to-top ----------
+  const progressBar = document.getElementById('progress-bar');
+  const siteHeader = document.getElementById('site-header');
+  const backToTop = document.getElementById('back-to-top');
+
+  window.addEventListener('scroll', () => {
+    const doc = document.documentElement;
+    const pct = (doc.scrollTop / (doc.scrollHeight - doc.clientHeight)) * 100;
+    progressBar.style.width = pct + '%';
+    siteHeader.classList.toggle('scrolled', doc.scrollTop > 40);
+    backToTop.classList.toggle('visible', doc.scrollTop > window.innerHeight * 0.6);
+  }, { passive: true });
+
+  backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  const dots = document.querySelectorAll('[data-dot]');
+  const navLinks = document.querySelectorAll('[data-nav]');
+  const foldObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const id = entry.target.id;
+      dots.forEach(d => d.classList.toggle('active', d.getAttribute('href') === '#' + id));
+      navLinks.forEach(n => n.classList.toggle('active', n.getAttribute('href') === '#' + id));
+    });
+  }, { threshold: 0.5 });
+  ['hero', 'architecture', 'specs', 'showcase'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) foldObserver.observe(el);
+  });
 
   document.querySelectorAll('.specs-value[data-count]').forEach(el => {
     const target = parseFloat(el.dataset.count);
