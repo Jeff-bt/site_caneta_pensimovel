@@ -133,6 +133,174 @@
   /* ---------- stats row ---------- */
   .hero-stats{margin-top:3rem;display:flex;gap:2.5rem;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--chrome-300);}
   .hero-stats b{display:block;font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:600;color:#fff;letter-spacing:0;text-transform:none;margin-bottom:.15rem;}
+
+  /* ================= ARCHITECTURE (2nd fold) ================= */
+  @keyframes pulseSoft{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.25);}}
+
+  #architecture{position:relative;padding:9rem 0 8rem;overflow:hidden;background:var(--void);}
+  .arch-wrap{position:relative;z-index:10;max-width:80rem;margin:0 auto;padding:0 clamp(1.5rem,5vw,3rem);}
+
+  .arch-eyebrow{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;color:var(--red-400);margin-bottom:1.1rem;}
+  .arch-title{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(2.2rem,4.4vw,3.4rem);line-height:1.05;letter-spacing:-0.02em;color:#fff;max-width:36rem;}
+  .arch-desc{margin-top:1.3rem;max-width:34rem;font-size:1.02rem;line-height:1.75;color:var(--chrome-300);}
+
+  .arch-body{margin-top:4.5rem;display:grid;grid-template-columns:1.15fr 1fr;gap:3.5rem;align-items:start;}
+  @media (max-width:900px){.arch-body{grid-template-columns:1fr;}}
+
+  /* ---------- diagram panel ---------- */
+  .arch-panel{
+    position:relative;aspect-ratio:1/1.05;border-radius:1.5rem;overflow:hidden;
+    background:radial-gradient(120% 100% at 30% 0%, #1a1315 0%, var(--obsidian) 55%, var(--void) 100%);
+    border:1px solid var(--border);
+    box-shadow:inset 0 0 80px rgba(0,0,0,.6);
+  }
+  .arch-panel .bg-grid{opacity:.5;}
+  .arch-photo-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+  .arch-photo-card{
+    width:58%;max-width:300px;aspect-ratio:9/16;border-radius:1.1rem;overflow:hidden;
+    
+    box-shadow:0 40px 70px -25px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .arch-photo{width:100%;height:100%;object-fit:cover;}
+  .arch-panel svg.arch-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+  .arch-panel svg.arch-lines path{fill:none;stroke:rgba(255,255,255,.35);stroke-width:.35;stroke-dasharray:100;stroke-dashoffset:100;}
+  .arch-node{
+    position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.55rem;
+  }
+  .arch-node .dot{
+    width:9px;height:9px;border-radius:50%;background:var(--red-400);box-shadow:0 0 10px var(--red-400),0 0 22px rgba(196,30,43,.6);
+    animation:pulseSoft 2.4s ease-in-out infinite;flex-shrink:0;
+  }
+  .arch-node .label{
+    font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;color:var(--chrome-100);
+    background:rgba(10,10,10,.72);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.1);
+    padding:.35rem .6rem;border-radius:.4rem;white-space:nowrap;
+  }
+  .arch-node.n-right{flex-direction:row;}
+  .arch-node.n-left{flex-direction:row-reverse;}
+
+  /* ---------- feature list ---------- */
+  .arch-features{display:flex;flex-direction:column;}
+  .arch-feature{
+    display:flex;gap:1.5rem;padding:1.9rem 0;border-top:1px solid var(--border);
+  }
+  .arch-feature:last-child{border-bottom:1px solid var(--border);}
+  .arch-feature .num{
+    flex-shrink:0;width:2.4rem;height:2.4rem;border-radius:50%;
+    background:var(--panel);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--chrome-500);
+    transition:border-color .4s var(--ease-out),color .4s var(--ease-out);
+  }
+  .arch-feature:hover .num{border-color:var(--red-400);color:var(--red-300);}
+  .arch-feature h3{font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:1.2rem;color:#fff;margin-bottom:.55rem;}
+  .arch-feature p{font-size:.92rem;line-height:1.65;color:var(--chrome-500);}
+  .arch-feature .chip{
+    display:inline-block;margin-left:.4rem;padding:.1rem .45rem;border-radius:.3rem;
+    background:rgba(196,30,43,.14);border:1px solid rgba(196,30,43,.4);color:var(--red-300);
+    font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.03em;
+  }
+
+  /* ---------- polish: flashlight hover (ported from design_system.html) ---------- */
+  .flashlight-card{position:relative;overflow:hidden;}
+  .flashlight-card::before{
+    content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s ease;
+    background:radial-gradient(500px circle at var(--mouse-x,50%) var(--mouse-y,50%), rgba(196,30,43,.25), transparent 60%);
+  }
+  .flashlight-card:hover::before{opacity:1;}
+
+  /* ---------- polish: scanning line inside the diagram panel ---------- */
+  .arch-panel .scan-line{
+    position:absolute;left:0;right:0;top:8%;height:1px;z-index:1;
+    background:linear-gradient(90deg,transparent,rgba(232,57,74,.9),transparent);
+    opacity:0;animation:scanMove 5s ease-in-out infinite;
+  }
+  @keyframes scanMove{
+    0%{top:6%;opacity:0;} 8%{opacity:.8;} 50%{top:90%;opacity:.8;} 92%{opacity:0;} 100%{top:6%;opacity:0;}
+  }
+
+  /* ---------- polish: connecting timeline behind feature numbers ---------- */
+  .arch-features{position:relative;}
+  .arch-timeline{position:absolute;left:1.2rem;top:1.2rem;bottom:1.2rem;width:1px;background:var(--border);}
+  .arch-timeline-fill{position:absolute;left:0;top:0;width:100%;height:0%;background:linear-gradient(180deg,var(--red-400),var(--red-700));box-shadow:0 0 8px var(--red-400);}
+  .arch-feature{position:relative;z-index:1;}
+  .arch-feature .num{position:relative;z-index:1;}
+
+  /* ---------- polish: spec ticker (ported from design_system.html hero marquee) ---------- */
+  .arch-marquee{margin-top:5rem;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+  .marquee-container{display:flex;overflow:hidden;user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);}
+  .marquee-content{flex-shrink:0;display:flex;gap:2.5rem;min-width:100%;padding:1rem 0;align-items:center;animation:archScroll 26s linear infinite;}
+  @keyframes archScroll{from{transform:translateX(0);}to{transform:translateX(-100%);}}
+  .marquee-content span{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--chrome-500);white-space:nowrap;}
+  .marquee-content span.dot{color:var(--red-400);}
+
+  /* ================= SPECS (3rd fold) ================= */
+  #specs{position:relative;padding:8rem 0 9rem;overflow:hidden;background:var(--obsidian);border-top:1px solid var(--border);}
+  .specs-wrap{position:relative;z-index:10;max-width:80rem;margin:0 auto;padding:0 clamp(1.5rem,5vw,3rem);}
+
+  .specs-eyebrow{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;color:var(--red-400);margin-bottom:1.1rem;}
+  .specs-title{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(2.2rem,4.4vw,3.4rem);line-height:1.05;letter-spacing:-0.02em;color:#fff;max-width:36rem;}
+  .specs-desc{margin-top:1.3rem;max-width:34rem;font-size:1.02rem;line-height:1.75;color:var(--chrome-300);}
+
+  .specs-grid{margin-top:4rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;}
+  @media (max-width:900px){.specs-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:560px){.specs-grid{grid-template-columns:1fr;}}
+
+  .specs-card{
+    position:relative;padding:2rem 1.6rem;border-radius:1rem;
+    background:var(--panel);border:1px solid var(--border);
+    transition:border-color .4s var(--ease-out), transform .4s var(--ease-out);
+  }
+  .specs-card:hover{border-color:var(--red-700);transform:translateY(-4px);}
+  .specs-icon{
+    width:2.6rem;height:2.6rem;border-radius:.65rem;display:flex;align-items:center;justify-content:center;
+    background:rgba(196,30,43,.12);border:1px solid rgba(196,30,43,.3);color:var(--red-300);margin-bottom:1.4rem;
+  }
+  .specs-icon svg{width:1.3rem;height:1.3rem;}
+  .specs-value{display:block;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:2rem;color:#fff;letter-spacing:-.01em;}
+  .specs-label{margin-top:.3rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--red-400);}
+  .specs-card p{margin-top:.9rem;font-size:.85rem;line-height:1.55;color:var(--chrome-500);}
+
+  /* ---------- datasheet table ---------- */
+  .specs-table{margin-top:5.5rem;border-top:1px solid var(--border);}
+  .specs-row{
+    display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;
+    padding:1.15rem 0;border-bottom:1px solid var(--border);position:relative;
+    transition:background .3s var(--ease-out);
+  }
+  .specs-row::before{
+    content:'';position:absolute;left:-1.1rem;top:.35rem;bottom:.35rem;width:2px;background:var(--red-400);
+    transform:scaleY(0);transform-origin:center;transition:transform .3s var(--ease-out);box-shadow:0 0 10px var(--red-400);
+  }
+  .specs-row:hover{background:rgba(196,30,43,.05);}
+  .specs-row:hover::before{transform:scaleY(1);}
+  .specs-row .k{font-family:'JetBrains Mono',monospace;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--chrome-500);}
+  .specs-row .v{font-family:'JetBrains Mono',monospace;font-size:.9rem;color:#fff;text-align:right;}
+
+  /* ================= SHOWCASE (4th fold) ================= */
+  #showcase{position:relative;min-height:100vh;overflow:hidden;display:flex;align-items:center;background:var(--void);}
+  .showcase-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;}
+  .showcase-overlay{position:absolute;inset:0;z-index:1;
+    background:linear-gradient(180deg, rgba(10,10,10,.8) 0%, rgba(10,10,10,.45) 40%, rgba(10,10,10,.85) 100%);
+  }
+  .showcase-wrap{position:relative;z-index:10;max-width:80rem;margin:0 auto;width:100%;padding:0 clamp(1.5rem,5vw,3rem);}
+
+  .glow-box{
+    position:relative;max-width:32rem;padding:2.75rem 2.5rem;border-radius:1.25rem;
+    background:rgba(15,15,17,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border:1px solid rgba(232,57,74,.35);
+    box-shadow:0 0 40px rgba(196,30,43,.35), 0 0 90px rgba(196,30,43,.15), inset 0 0 40px rgba(196,30,43,.05);
+    animation:glowPulse 3.2s ease-in-out infinite;
+  }
+  @keyframes glowPulse{
+    0%,100%{box-shadow:0 0 40px rgba(196,30,43,.35),0 0 90px rgba(196,30,43,.15),inset 0 0 40px rgba(196,30,43,.05);border-color:rgba(232,57,74,.35);}
+    50%{box-shadow:0 0 60px rgba(196,30,43,.55),0 0 130px rgba(196,30,43,.28),inset 0 0 50px rgba(196,30,43,.1);border-color:rgba(232,57,74,.6);}
+  }
+  .glow-eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--red-300);margin-bottom:1.1rem;}
+  .glow-eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--red-400);box-shadow:0 0 10px var(--red-400);flex-shrink:0;}
+  .glow-box h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.15;letter-spacing:-.02em;color:#fff;}
+  .glow-box p{margin-top:1rem;font-size:.98rem;line-height:1.65;color:var(--chrome-300);}
 </style>
 </head>
 
@@ -189,8 +357,195 @@
   </section>
 </div>
 
+<!-- ================= ARCHITECTURE (2nd fold) ================= -->
+<section id="architecture">
+  <div class="bg-grid" style="opacity:.4;"></div>
+  <div class="aurora" style="width:460px;height:460px;background:var(--red-700);top:6rem;right:-10rem;opacity:.25;"></div>
+
+  <div class="arch-wrap">
+    <div class="arch-eyebrow" data-arch>Engenharia de precisão</div>
+    <h2 class="arch-title" data-arch>Não é uma caneta.<br/>É engenharia suíça em alumínio aeroespacial.</h2>
+    <p class="arch-desc" data-arch>Cada componente passou pelas mesmas tolerâncias usadas em relojoaria suíça e manufatura aeroespacial. Nada de plástico injetado, nada de genérico — só metal usinado com propósito.</p>
+
+    <div class="arch-body">
+      <div class="arch-panel flashlight-card" data-arch>
+        <div class="bg-grid"></div>
+        <div class="scan-line"></div>
+        <svg class="arch-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d="M50 40 L64 20" pathLength="100" data-line />
+          <path d="M50 40 L30 62" pathLength="100" data-line />
+          <path d="M50 40 L18 82" pathLength="100" data-line />
+        </svg>
+        <div class="arch-photo-wrap">
+          <div class="arch-photo-card">
+            <img class="arch-photo" src="assets/caneta.png" alt="Artools Precision Pen — detalhe do corpo hexagonal" />
+          </div>
+        </div>
+        <div class="arch-node n-right" style="left:64%;top:20%;" data-arch>
+          <span class="dot"></span><span class="label">Clipe cromado retentivo</span>
+        </div>
+        <div class="arch-node n-left" style="left:30%;top:62%;" data-arch>
+          <span class="dot"></span><span class="label">Grip cirúrgico recartilhado</span>
+        </div>
+        <div class="arch-node n-left" style="left:18%;top:82%;" data-arch>
+          <span class="dot"></span><span class="label">Esfera de tungstênio 0.02mm</span>
+        </div>
+      </div>
+
+      <div class="arch-features">
+        <div class="arch-timeline"><div class="arch-timeline-fill" data-timeline-fill></div></div>
+        <div class="arch-feature flashlight-card" data-arch>
+          <div class="num">01</div>
+          <div>
+            <h3>Liga aeroespacial anodizada <span class="chip">6061-T6</span></h3>
+            <p>Corpo usinado na mesma liga de alumínio usada em componentes aeroespaciais. 30% mais leve que o aço, sem abrir mão de rigidez estrutural — resiste a quedas de até 1,5m sem amassar.</p>
+          </div>
+        </div>
+        <div class="arch-feature flashlight-card" data-arch>
+          <div class="num">02</div>
+          <div>
+            <h3>Ponta com engenharia suíça</h3>
+            <p>Esfera de tungstênio fabricada com padrões de relojoaria suíça: tolerância de <span class="chip">0.02mm</span> para um traço contínuo, sem falhas e sem borrões, do primeiro ao último milímetro de tinta.</p>
+          </div>
+        </div>
+        <div class="arch-feature flashlight-card" data-arch>
+          <div class="num">03</div>
+          <div>
+            <h3>Grip cirúrgico recartilhado a laser</h3>
+            <p>Textura cruzada gravada a laser em aço inoxidável cirúrgico. Aderência absoluta sob pressão, suor ou luvas — zero deslizamento, zero fadiga na mão.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arch-marquee">
+    <div class="marquee-container">
+      <div class="marquee-content">
+        <span>Alumínio 6061-T6</span><span class="dot">✦</span>
+        <span>Tolerância 0.02mm</span><span class="dot">✦</span>
+        <span>Esfera de tungstênio</span><span class="dot">✦</span>
+        <span>Grip cirúrgico a laser</span><span class="dot">✦</span>
+        <span>Anodização aeroespacial</span><span class="dot">✦</span>
+        <span>10 anos de garantia</span><span class="dot">✦</span>
+      </div>
+      <div class="marquee-content" aria-hidden="true">
+        <span>Alumínio 6061-T6</span><span class="dot">✦</span>
+        <span>Tolerância 0.02mm</span><span class="dot">✦</span>
+        <span>Esfera de tungstênio</span><span class="dot">✦</span>
+        <span>Grip cirúrgico a laser</span><span class="dot">✦</span>
+        <span>Anodização aeroespacial</span><span class="dot">✦</span>
+        <span>10 anos de garantia</span><span class="dot">✦</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SPECS (3rd fold) ================= -->
+<section id="specs">
+  <div class="bg-grid" style="opacity:.35;"></div>
+  <div class="aurora" style="width:480px;height:480px;background:var(--red-500);bottom:-14rem;left:-10rem;opacity:.2;"></div>
+  <div class="aurora" style="width:360px;height:360px;background:var(--chrome-500);top:-8rem;right:-6rem;opacity:.15;"></div>
+
+  <div class="specs-wrap">
+    <div class="specs-eyebrow" data-specs>03 · Ficha técnica</div>
+    <h2 class="specs-title" data-specs>Cada milímetro,<br/>documentado.</h2>
+    <p class="specs-desc" data-specs>Sem promessas vagas. Só números reais, medidos e certificados — do peso na palma da mão à tolerância da esfera de tungstênio.</p>
+
+    <div class="specs-grid">
+      <div class="specs-card flashlight-card" data-specs>
+        <div class="specs-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M8 10l-3 10h14l-3-10"/></svg>
+        </div>
+        <span class="specs-value" data-count="22" data-suffix="g">0g</span>
+        <div class="specs-label">Peso</div>
+        <p>Leve na mão, denso na presença — alumínio usinado sem desperdício de massa.</p>
+      </div>
+
+      <div class="specs-card flashlight-card" data-specs>
+        <div class="specs-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="20" height="6" rx="1"/><path d="M6 9v3M10 9v3M14 9v3M18 9v3"/></svg>
+        </div>
+        <span class="specs-value" data-count="142" data-suffix="mm">0mm</span>
+        <div class="specs-label">Comprimento</div>
+        <p>Proporção de escrita profissional, testada em sessões de horas.</p>
+      </div>
+
+      <div class="specs-card flashlight-card" data-specs>
+        <div class="specs-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg>
+        </div>
+        <span class="specs-value" data-count="0.7" data-suffix="mm">0mm</span>
+        <div class="specs-label">Ponta</div>
+        <p>Esfera de tungstênio com tolerância de 0.02mm e giro constante.</p>
+      </div>
+
+      <div class="specs-card flashlight-card" data-specs>
+        <div class="specs-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/></svg>
+        </div>
+        <span class="specs-value">6061-T6</span>
+        <div class="specs-label">Material</div>
+        <p>Liga de alumínio aeroespacial, anodizada e usinada em CNC.</p>
+      </div>
+
+      <div class="specs-card flashlight-card" data-specs>
+        <div class="specs-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c4 5 7 9 7 13a7 7 0 11-14 0c0-4 3-8 7-13z"/></svg>
+        </div>
+        <span class="specs-value" data-count="1.2" data-suffix="ml">0ml</span>
+        <div class="specs-label">Tinta</div>
+        <p>Aproximadamente 3.000 metros de escrita contínua por carga.</p>
+      </div>
+
+      <div class="specs-card flashlight-card" data-specs>
+        <div class="specs-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+        </div>
+        <span class="specs-value" data-count="10" data-suffix=" anos">0 anos</span>
+        <div class="specs-label">Garantia</div>
+        <p>Cobertura completa contra defeitos de fabricação.</p>
+      </div>
+    </div>
+
+    <div class="specs-table">
+      <div class="specs-row" data-specs><span class="k">Comprimento total</span><span class="v">142mm</span></div>
+      <div class="specs-row" data-specs><span class="k">Diâmetro do corpo</span><span class="v">11.5mm</span></div>
+      <div class="specs-row" data-specs><span class="k">Diâmetro da ponta</span><span class="v">0.7mm</span></div>
+      <div class="specs-row" data-specs><span class="k">Peso</span><span class="v">22g</span></div>
+      <div class="specs-row" data-specs><span class="k">Material do corpo</span><span class="v">Alumínio 6061-T6 anodizado</span></div>
+      <div class="specs-row" data-specs><span class="k">Material da ponta</span><span class="v">Esfera de tungstênio</span></div>
+      <div class="specs-row" data-specs><span class="k">Tolerância de fabricação</span><span class="v">0.02mm</span></div>
+      <div class="specs-row" data-specs><span class="k">Capacidade de tinta</span><span class="v">1.2ml (~3.000m)</span></div>
+      <div class="specs-row" data-specs><span class="k">Sistema de recarga</span><span class="v">Padrão internacional G2</span></div>
+      <div class="specs-row" data-specs><span class="k">Garantia</span><span class="v">10 anos contra defeitos</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SHOWCASE (4th fold) ================= -->
+<section id="showcase">
+  <video class="showcase-video" src="assets/video_caneta_h.mp4" autoplay muted loop playsinline></video>
+  <div class="showcase-overlay"></div>
+  <div class="showcase-wrap">
+    <div class="glow-box" data-glow>
+      <div class="glow-eyebrow">Compromisso Artools</div>
+      <h2>10 anos de garantia contra qualquer defeito de fabricação.</h2>
+      <p>Nenhuma outra caneta no mercado assume esse compromisso — porque nenhuma outra é usinada com esse padrão de tolerância.</p>
+    </div>
+  </div>
+</section>
+
 <script>
   gsap.registerPlugin(ScrollTrigger);
+
+  document.querySelectorAll('.flashlight-card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mouse-x', (e.clientX - rect.left) + 'px');
+      card.style.setProperty('--mouse-y', (e.clientY - rect.top) + 'px');
+    });
+  });
 
   gsap.from('[data-anim]', {
     y: 20, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.12, delay: 0.2
@@ -229,6 +584,70 @@
 
       if (video.duration) targetTime = p * video.duration;
     }
+  });
+
+  // ---------- architecture fold: enter/exit reveal ----------
+  gsap.set('[data-arch]', { y: 34, opacity: 0 });
+  gsap.set('.arch-panel [data-line]', { opacity: 0 });
+
+  gsap.timeline({
+    scrollTrigger: {
+      trigger: '#architecture',
+      start: 'top 78%',
+      end: 'top 20%',
+      toggleActions: 'play none none reverse',
+    }
+  })
+    .to('[data-arch]', { y: 0, opacity: 1, duration: .9, ease: 'power3.out', stagger: .08 })
+    .to('.arch-panel [data-line]', { opacity: 1, strokeDashoffset: 0, duration: .8, ease: 'power2.out', stagger: .12 }, '-=.5');
+
+  gsap.to('[data-timeline-fill]', {
+    height: '100%',
+    ease: 'none',
+    scrollTrigger: {
+      trigger: '.arch-features',
+      start: 'top 65%',
+      end: 'bottom 75%',
+      scrub: true,
+    }
+  });
+
+  // ---------- specs fold: enter reveal + count-up ----------
+  gsap.set('[data-specs]', { y: 28, opacity: 0 });
+  gsap.timeline({
+    scrollTrigger: {
+      trigger: '#specs',
+      start: 'top 78%',
+      end: 'top 20%',
+      toggleActions: 'play none none reverse',
+    }
+  }).to('[data-specs]', { y: 0, opacity: 1, duration: .8, ease: 'power3.out', stagger: .06 });
+
+  // ---------- showcase fold: enter reveal ----------
+  gsap.set('[data-glow]', { y: 28, opacity: 0 });
+  gsap.timeline({
+    scrollTrigger: {
+      trigger: '#showcase',
+      start: 'top 80%',
+      end: 'top 30%',
+      toggleActions: 'play none none reverse',
+    }
+  }).to('[data-glow]', { y: 0, opacity: 1, duration: .9, ease: 'power3.out' });
+
+  document.querySelectorAll('.specs-value[data-count]').forEach(el => {
+    const target = parseFloat(el.dataset.count);
+    const decimals = el.dataset.count.includes('.') ? 1 : 0;
+    const suffix = el.dataset.suffix || '';
+    const counter = { val: 0 };
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 88%',
+      once: true,
+      onEnter: () => gsap.to(counter, {
+        val: target, duration: 1.4, ease: 'power2.out',
+        onUpdate: () => { el.textContent = counter.val.toFixed(decimals) + suffix; }
+      })
+    });
   });
 </script>
 
